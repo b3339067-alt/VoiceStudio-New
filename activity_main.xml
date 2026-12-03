@@ -1,0 +1,531 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B0F19"
+    android:fillViewport="true">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        tools:context=".MainActivity">
+
+        <!-- شريط العنوان العلوي -->
+        <TextView
+            android:id="@+id/tvAppTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="مسجل الصوت الاحترافي"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="موجة صوتية حية من الميكروفون الحقيقي • عزل ضوضاء • AGC"
+            android:textColor="#94A3B8"
+            android:textSize="12sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvAppTitle" />
+
+        <!-- بطاقة عرض الموجة الصوتية الحية (Live Waveform) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardWaveform"
+            android:layout_width="match_parent"
+            android:layout_height="190dp"
+            android:layout_marginTop="18dp"
+            app:cardBackgroundColor="#0F172A"
+            app:cardCornerRadius="18dp"
+            app:strokeColor="#1E293B"
+            app:strokeWidth="1dp"
+            app:layout_constraintTop_toBottomOf="@id/tvSubtitle">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <com.voicestudio.recorder.WaveformView
+                    android:id="@+id/waveformView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- لوحة التحكم في الموجة الصوتية: Sensitivity, Smoothing, Zoom, Freeze, Reset ومستوى الديسيبل -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardWaveformControls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:cardBackgroundColor="#0F172A"
+            app:cardCornerRadius="14dp"
+            app:strokeColor="#1E293B"
+            app:strokeWidth="1dp"
+            app:layout_constraintTop_toBottomOf="@id/cardWaveform">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <!-- شريط أزرار Freeze / Reset ومؤشرات الديسيبل الحية -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFreeze"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:text="تجميد (Freeze)"
+                        android:textColor="#38BDF8"
+                        android:textSize="11sp"
+                        android:paddingHorizontal="10dp"
+                        app:strokeColor="#0284C7" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnResetWaveform"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:layout_marginStart="6dp"
+                        android:text="إعادة ضبط (Reset)"
+                        android:textColor="#94A3B8"
+                        android:textSize="11sp"
+                        android:paddingHorizontal="10dp"
+                        app:strokeColor="#334155" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/tvLiveDb"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="-90.0 dB"
+                        android:textColor="#38BDF8"
+                        android:textSize="12sp"
+                        android:fontFamily="monospace"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvLivePeakDb"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="الذروة: -90 dB"
+                        android:textColor="#F43F5E"
+                        android:textSize="11sp"
+                        android:fontFamily="monospace" />
+                </LinearLayout>
+
+                <!-- مزلجات التحكم بالموجة -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical">
+
+                    <!-- 1. الحساسية Sensitivity -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvSensitivityValue"
+                            android:layout_width="45dp"
+                            android:layout_height="wrap_content"
+                            android:text="1.0x"
+                            android:textColor="#818CF8"
+                            android:textSize="11sp"
+                            android:fontFamily="monospace" />
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sliderSensitivity"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:value="1.0"
+                            android:valueFrom="0.2"
+                            android:valueTo="3.5"
+                            android:stepSize="0.1"
+                            app:thumbColor="#6366F1"
+                            app:trackColorActive="#6366F1" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="الحساسية (Sensitivity)"
+                            android:textColor="#CBD5E1"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <!-- 2. النعومة Smoothing -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvSmoothingValue"
+                            android:layout_width="45dp"
+                            android:layout_height="wrap_content"
+                            android:text="0.60"
+                            android:textColor="#38BDF8"
+                            android:textSize="11sp"
+                            android:fontFamily="monospace" />
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sliderSmoothing"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:value="0.60"
+                            android:valueFrom="0.0"
+                            android:valueTo="0.95"
+                            android:stepSize="0.05"
+                            app:thumbColor="#0284C7"
+                            app:trackColorActive="#0284C7" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="النعومة (Smoothing)"
+                            android:textColor="#CBD5E1"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <!-- 3. التكبير Zoom -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvZoomValue"
+                            android:layout_width="45dp"
+                            android:layout_height="wrap_content"
+                            android:text="1.0x"
+                            android:textColor="#EC4899"
+                            android:textSize="11sp"
+                            android:fontFamily="monospace" />
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sliderZoom"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:value="1.0"
+                            android:valueFrom="0.5"
+                            android:valueTo="2.5"
+                            android:stepSize="0.1"
+                            app:thumbColor="#EC4899"
+                            app:trackColorActive="#EC4899" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="العرض (Zoom)"
+                            android:textColor="#CBD5E1"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- مؤشر النبض والحالة -->
+        <LinearLayout
+            android:id="@+id/layoutStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/cardWaveformControls">
+
+            <View
+                android:id="@+id/pulseIndicator"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/circle_red"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="جاهز للتسجيل عبر ميكروفون الهاتف"
+                android:textColor="#CBD5E1"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- عداد وقت التسجيل -->
+        <Chronometer
+            android:id="@+id/chronometer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="#38BDF8"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/layoutStatus" />
+
+        <!-- زر بدء / إيقاف التسجيل الرئيسي -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRecord"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="18dp"
+            android:text="بدء التسجيل (Start)"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            app:backgroundTint="#6366F1"
+            app:cornerRadius="16dp"
+            app:icon="@drawable/ic_mic"
+            app:iconGravity="textStart"
+            app:iconSize="24dp"
+            app:layout_constraintTop_toBottomOf="@id/chronometer" />
+
+        <!-- بطاقة التحكم في التشغيل بعد التسجيل -->
+        <LinearLayout
+            android:id="@+id/layoutPlayback"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_playback_card"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/btnRecord"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/tvRecordedFileName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Recording_2026.wav"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="صوت حقيقي معالج بتقنية 44.1kHz 16-bit WAV"
+                android:textColor="#10B981"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <!-- زر الاستماع -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPlay"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:text="تشغيل (Play)"
+                    app:backgroundTint="#059669"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_play" />
+
+                <!-- زر الحفظ والمشاركة في الهاتف -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSave"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:text="حفظ في الهاتف (Save)"
+                    app:backgroundTint="#0284C7"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_download" />
+            </LinearLayout>
+
+            <!-- زر استوديو تحسين الصوت والمؤثرات (Voice Effects) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEnhance"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:text="تحسين ومؤثرات الصوت (Voice Effects) 🪄"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                app:backgroundTint="#6366F1"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_sparkle" />
+
+            <!-- زر مغير طابع ونبرة الصوت الاحترافي (Professional Voice Changer) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVoiceChanger"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:text="مغير طابع الصوت الاحترافي (Voice Changer) 🎭"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                app:backgroundTint="#8B5CF6"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_sliders" />
+
+            <!-- زر ترجمة ودبلجة الصوت للغات أجنبية (Voice Translation) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTranslateVoice"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:text="ترجمة ودبلجة للغات أجنبية (Translate Voice) 🌐"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                app:backgroundTint="#0284C7"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_translate" />
+        </LinearLayout>
+
+        <!-- لوحة إحصائيات الجلسة الحالية (Session Statistics: Time, Takes, Storage) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardSessionStats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:cardBackgroundColor="#0F172A"
+            app:cardCornerRadius="14dp"
+            app:strokeColor="#1E293B"
+            app:strokeWidth="1dp"
+            app:layout_constraintTop_toBottomOf="@id/layoutPlayback">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📊 إحصائيات الجلسة الحالية"
+                    android:textColor="#F1F5F9"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <!-- 1. إجمالي وقت التسجيل -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="إجمالي الوقت"
+                            android:textColor="#94A3B8"
+                            android:textSize="10sp" />
+
+                        <TextView
+                            android:id="@+id/tvSessionDuration"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="00:00"
+                            android:textColor="#38BDF8"
+                            android:textSize="15sp"
+                            android:fontFamily="monospace"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- 2. عدد التسجيلات المحفوظة -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="التسجيلات"
+                            android:textColor="#94A3B8"
+                            android:textSize="10sp" />
+
+                        <TextView
+                            android:id="@+id/tvSessionCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="0"
+                            android:textColor="#818CF8"
+                            android:textSize="15sp"
+                            android:fontFamily="monospace"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- 3. مساحة التخزين التقديرية -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="مساحة التخزين"
+                            android:textColor="#94A3B8"
+                            android:textSize="10sp" />
+
+                        <TextView
+                            android:id="@+id/tvSessionStorage"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="0.0 KB"
+                            android:textColor="#34D399"
+                            android:textSize="15sp"
+                            android:fontFamily="monospace"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>
